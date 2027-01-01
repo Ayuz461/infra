@@ -14,6 +14,7 @@ internet -> Caddy (HTTPS) -> onceonly:8000
 | `Caddyfile` | Says which subdomain goes to which app |
 | `apps/<name>/compose.yml` | Runs one app |
 | `scripts/setup-server.sh` | Prepares a new server, once |
+| `scripts/start-monitoring.sh` | Sends metrics and logs to Grafana Cloud. Asks for the Grafana details the first time |
 | `scripts/deploy.sh` | Starts a new version, and goes back to the old one if it is not healthy |
 | `scripts/backup.sh` | Saves both databases every night and keeps 7 days |
 

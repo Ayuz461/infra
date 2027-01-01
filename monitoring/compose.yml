@@ -1,0 +1,22 @@
+# Alloy is Grafana's collector. It reads the server's metrics and every container's
+# logs, and sends them to Grafana Cloud. Start it with scripts/start-monitoring.sh.
+services:
+  alloy:
+    image: grafana/alloy:v1.23.0
+    restart: unless-stopped
+    mem_limit: 300m
+    # See the real server's network and processes, not only this container's.
+    network_mode: host
+    pid: host
+    env_file: .env
+    volumes:
+      - ./config.alloy:/etc/alloy/config.alloy:ro
+      - alloy-data:/var/lib/alloy/data # remembers which log lines were already sent
+      - /:/rootfs:ro # to measure disk space
+      - /var/run/docker.sock:/var/run/docker.sock:ro # to find containers and read their logs
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  alloy-data:

@@ -1,8 +1,10 @@
 # Caddy gets and renews the HTTPS certificates by itself.
 onceonly.{$DOMAIN} {
 	reverse_proxy onceonly:8000
+	log
 }
 
 evenodds.{$DOMAIN} {
 	reverse_proxy evenodds:8000
+	log
 }

@@ -15,4 +15,5 @@ jobs:
       - uses: actions/checkout@v7
       - run: shellcheck scripts/*.sh tests/*.sh postgres/*.sh
       - run: docker run --rm -e DOMAIN=example.com -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2 caddy validate --config /etc/caddy/Caddyfile
+      - run: docker run --rm -v "$PWD/monitoring/config.alloy:/config.alloy:ro" grafana/alloy:v1.23.0 validate /config.alloy
       - run: tests/test-deploy.sh
