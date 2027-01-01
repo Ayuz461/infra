@@ -16,8 +16,11 @@ if [[ ! -f /swapfile ]]; then
   echo '/swapfile none swap sw 0 0' >> /etc/fstab
 fi
 
-apt-get update
-apt-get install -y docker.io docker-compose-v2 git curl cron
+# No keyboard input for apt-get. Otherwise it can pause forever when this script's
+# output goes to a file.
+export DEBIAN_FRONTEND=noninteractive
+apt-get update < /dev/null
+apt-get install -y docker.io docker-compose-v2 git curl cron < /dev/null
 
 if ! id deploy &> /dev/null; then
   useradd --create-home --shell /bin/bash deploy

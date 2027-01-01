@@ -20,3 +20,7 @@
 ## Backups stay on the server for now
 - **Chose:** nightly dumps on the same disk. They protect against a bad query or a bad deploy.
 - **Limit:** they do not protect against losing the server.
+
+## Temporary sslip.io address
+- **Chose:** `16-4-100-245.sslip.io` until we claim our own domain. sslip.io is a free service that turns an IP address inside a name into that address, so HTTPS works today.
+- **Limit:** it depends on someone else's service and it is ugly. Moving means changing `DOMAIN` in the server's `.env` and the URL in each app's `ci.yml`.
