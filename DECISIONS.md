@@ -29,3 +29,9 @@
 - **Chose:** `deploy.sh` holds a lock, so a second deploy waits for the first. On 2027-01-01 both apps deployed at once and the EvenOdds download failed. It worked when run again alone.
 - **Likely cause, not proven:** OnceOnly's cleanup of old images ran while EvenOdds was still downloading.
 - **Rejected:** retrying the download. It would hide the problem.
+
+## Alloy sends metrics and logs to Grafana Cloud
+- **Chose:** one Alloy container for both. It has its own Compose file, so a missing Grafana token can't stop Caddy or Postgres.
+- **Rejected:** running Grafana, Prometheus and Loki ourselves. They would take memory the apps need.
+- **Also rejected, for now:** memory and CPU per container. It needs a container with full control of the server.
+- **Limits:** the free plan keeps 14 days. Alloy can use Docker's socket to find containers, which is close to full control of the server, so it must never be reachable from the internet. Caddy's request logs include visitors' IP addresses, and they go to Grafana Cloud too.

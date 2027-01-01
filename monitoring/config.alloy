@@ -1,0 +1,66 @@
+// Metrics: CPU, memory, disk and network of the server, once a minute.
+prometheus.exporter.unix "server" {
+  rootfs_path = "/rootfs"
+}
+
+// Grafana's ready-made Linux dashboards look for this job name.
+discovery.relabel "server" {
+  targets = prometheus.exporter.unix.server.targets
+
+  rule {
+    target_label = "job"
+    replacement  = "integrations/node_exporter"
+  }
+  rule {
+    target_label = "instance"
+    replacement  = "apps-server"
+  }
+}
+
+prometheus.scrape "server" {
+  targets    = discovery.relabel.server.output
+  forward_to = [prometheus.remote_write.grafana_cloud.receiver]
+}
+
+prometheus.remote_write "grafana_cloud" {
+  endpoint {
+    url = sys.env("GRAFANA_METRICS_URL")
+
+    basic_auth {
+      username = sys.env("GRAFANA_METRICS_USER")
+      password = sys.env("GRAFANA_TOKEN")
+    }
+  }
+}
+
+// Logs: everything each container prints, labelled with the container's name.
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+}
+
+discovery.relabel "containers" {
+  targets = discovery.docker.containers.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+}
+
+loki.source.docker "containers" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.containers.output
+  forward_to = [loki.write.grafana_cloud.receiver]
+}
+
+loki.write "grafana_cloud" {
+  endpoint {
+    url = sys.env("GRAFANA_LOGS_URL")
+
+    basic_auth {
+      username = sys.env("GRAFANA_LOGS_USER")
+      password = sys.env("GRAFANA_TOKEN")
+    }
+  }
+}
