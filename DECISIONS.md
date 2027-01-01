@@ -24,3 +24,8 @@
 ## Temporary sslip.io address
 - **Chose:** `16-4-100-245.sslip.io` until we claim our own domain. sslip.io is a free service that turns an IP address inside a name into that address, so HTTPS works today.
 - **Limit:** it depends on someone else's service and it is ugly. Moving means changing `DOMAIN` in the server's `.env` and the URL in each app's `ci.yml`.
+
+## One deploy at a time
+- **Chose:** `deploy.sh` holds a lock, so a second deploy waits for the first. On 2027-01-01 both apps deployed at once and the EvenOdds download failed. It worked when run again alone.
+- **Likely cause, not proven:** OnceOnly's cleanup of old images ran while EvenOdds was still downloading.
+- **Rejected:** retrying the download. It would hide the problem.

@@ -2,3 +2,4 @@
 current-tag
 backups/
 backup.log
+deploy.lock

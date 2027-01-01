@@ -37,6 +37,14 @@ start() {
   return 1
 }
 
+# One deploy at a time on this server. When two overlapped, one download failed.
+# The lock is released when this script ends.
+exec 9> ../deploy.lock
+if ! flock -w 300 9; then
+  echo "Another deploy is still running after 5 minutes." >&2
+  exit 1
+fi
+
 # current-tag holds the last version that was healthy.
 previous=""
 if [[ -f current-tag ]]; then
