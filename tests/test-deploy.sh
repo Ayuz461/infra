@@ -85,4 +85,16 @@ expect_deploy_fails onceonly "latest; id"
 echo "ok: bad input is refused"
 
 [[ $(cat apps/onceonly/current-tag) == "$v2" ]]
+
+# Hold the lock, as another deploy would, and check that a new deploy waits for it.
+exec 8> apps/deploy.lock
+flock 8
+scripts/deploy.sh onceonly "$v1" &> /dev/null 8>&- &
+sleep 3
+expect_live "$v2"
+flock -u 8
+wait $!
+expect_live "$v1"
+echo "ok: a deploy waits for the one before it"
+
 echo "All deploy tests passed."
