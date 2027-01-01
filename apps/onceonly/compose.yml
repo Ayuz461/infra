@@ -1,0 +1,16 @@
+services:
+  onceonly:
+    # TAG is the commit ID. scripts/deploy.sh sets it.
+    image: ${REGISTRY:-ghcr.io/ayuz461}/onceonly:${TAG:?use scripts/deploy.sh}
+    restart: unless-stopped
+    mem_limit: 300m
+    ports:
+      - "127.0.0.1:8001:8000" # only for the deploy script's health check
+    networks: [apps]
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+networks:
+  apps:
+    external: true

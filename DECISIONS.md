@@ -1,0 +1,22 @@
+# Decisions
+
+## GitHub Actions deploys over SSH
+- **Chose:** a key that can run only `deploy.sh`. If it leaks, the thief can deploy our own images and nothing else.
+- **Rejected:** a normal SSH key, because anyone who stole it would control the server. Also AWS Systems Manager, which needs more AWS setup.
+- **Limit:** port 22 must be open to the internet, because GitHub's addresses change. Password login must stay off.
+
+## The health check compares commit IDs
+- **Chose:** `/health` returns the commit it was built from, and the script waits for the new one.
+- **Rejected:** checking only for a 200 reply. The old version could be the one replying.
+
+## Server files for both apps live here
+- **Chose:** the server needs only this repository. A deploy changes one thing, the image's commit ID.
+- **Rejected:** copying each app's Compose file over on every deploy, because a rollback would have to restore that file too.
+
+## Short downtime on each deploy
+- **Chose:** stop the old container, then start the new one.
+- **Rejected:** running both and switching over. It needs more memory and more steps than a demo needs.
+
+## Backups stay on the server for now
+- **Chose:** nightly dumps on the same disk. They protect against a bad query or a bad deploy.
+- **Limit:** they do not protect against losing the server.

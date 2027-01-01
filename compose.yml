@@ -1,0 +1,41 @@
+# The shared parts of the server: the HTTPS front door and the database.
+# Each app has its own file in apps/<name>/compose.yml.
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data # certificates live here, so keep this volume
+    networks: [apps]
+    logging: &logging
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    # No "ports": the database can't be reached from the internet.
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run scripts/setup-server.sh}
+      ONCEONLY_DB_PASSWORD: ${ONCEONLY_DB_PASSWORD:?run scripts/setup-server.sh}
+      EVENODDS_DB_PASSWORD: ${EVENODDS_DB_PASSWORD:?run scripts/setup-server.sh}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      # Postgres runs this once, when the volume is empty.
+      - ./postgres/create-databases.sh:/docker-entrypoint-initdb.d/create-databases.sh:ro
+    networks: [apps]
+    logging: *logging
+
+networks:
+  apps:
+    name: apps
+
+volumes:
+  caddy-data:
+  postgres-data:
